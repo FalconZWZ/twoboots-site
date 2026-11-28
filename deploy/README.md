@@ -149,3 +149,34 @@ bash /opt/twoboots/deploy/install.sh ssl dmitry-sokol@mail.ru
 После этого при оформлении заказа появится выбор «Онлайн сейчас» / «После звонка менеджера».
 Оплаченный заказ сам переходит в «В обработке», купленные сертификаты выпускаются автоматически.
 Самозанятым чеки в «Мой налог» ЮKassa отправляет сама.
+
+## Если репозиторий на GitHub закрытый (private)
+
+Автообновление забирает код с GitHub. Закрытый репозиторий без ключа не отдаёт код, поэтому
+серверу нужен ключ только для чтения (deploy key). Делается один раз, **до** того как закрыть
+репозиторий: тогда обновления не прервутся.
+
+1. На сервере под root:
+   ```bash
+   mkdir -p /etc/twoboots-deploy
+   ssh-keygen -t ed25519 -N "" -C "two-boots VPS" -f /etc/twoboots-deploy/id_ed25519
+   ssh-keyscan github.com > /etc/twoboots-deploy/known_hosts
+   chown -R twoboots:twoboots /etc/twoboots-deploy
+   chmod 700 /etc/twoboots-deploy && chmod 600 /etc/twoboots-deploy/id_ed25519
+   cat /etc/twoboots-deploy/id_ed25519.pub
+   ```
+2. Скопируйте выведенную строку (`ssh-ed25519 …`) в GitHub: репозиторий → **Settings → Deploy keys →
+   Add deploy key**, название «VPS», галочку «Allow write access» **не** ставить.
+   Файл `id_ed25519` без `.pub` — секретный, его никому не отправлять.
+3. Переключите сервер на ключ и проверьте:
+   ```bash
+   cd /opt/twoboots
+   runuser -u twoboots -- git config core.sshCommand "ssh -i /etc/twoboots-deploy/id_ed25519 -o UserKnownHostsFile=/etc/twoboots-deploy/known_hosts -o IdentitiesOnly=yes"
+   runuser -u twoboots -- git remote set-url origin git@github.com:FalconZWZ/twoboots-site.git
+   runuser -u twoboots -- git fetch origin main && echo "Ключ работает"
+   ```
+4. Только после «Ключ работает» закрывайте репозиторий: Settings → General → Danger Zone →
+   **Change visibility → Make private**.
+
+Установка на новый сервер одной командой (`curl …/install.sh | bash`) с закрытым репозиторием не
+работает: сначала скопируйте папку на сервер или временно откройте репозиторий.
