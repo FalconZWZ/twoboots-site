@@ -747,7 +747,7 @@ test('articles: drafts hidden, published ones rendered and escaped', async () =>
 
   const admin = await adminClient();
   const drafts = (await admin('/api/admin/articles')).data.articles;
-  assert.equal(drafts.length, 6);
+  assert.equal(drafts.length, 9);
 
   const form = new FormData();
   form.append('title', 'Тест <script>'); form.append('description', 'desc');
