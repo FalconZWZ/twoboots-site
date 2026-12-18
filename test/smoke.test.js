@@ -272,6 +272,9 @@ test('delivery: methods from the admin, price in the total, free threshold, trac
   const pub = (await client()('/api/data')).data.deliveryMethods;
   assert.deepEqual(pub.map(m => m.id), ['cdek', 'cdek-door', 'post', 'yandex', 'ozon', 'wb', 'avito', 'courier', 'pickup']);
   assert.ok(!('enabled' in pub[0]));
+  const startCourier = pub.find(m => m.id === 'courier');
+  assert.equal(startCourier.pricing, 'fixed', 'courier in Moscow is a fixed price');
+  assert.equal(startCourier.price, 800);
 
   const admin = await adminClient();
   const { methods } = (await admin('/api/admin/delivery-methods')).data;
