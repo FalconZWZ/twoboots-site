@@ -379,6 +379,29 @@ const GIFT_VALID_DAYS = 365;
 const GIFT_BATCH_SEEDS = [
   { key: 'print-2000-x18', count: 18, amount: 2000, minOrder: 10000, singleUse: true, note: 'Печатные сертификаты 2 000 ₽ (от 10 000 ₽)', liveOnly: true },
 ];
+// Delivery prices the owner asked for, set once on the live store (the admin can change them
+// afterwards under Доставка; remembered in seededDelivery so the owner's later edit stays).
+const DELIVERY_PRICE_SEEDS = [
+  { key: 'courier-moscow-800', id: 'courier', price: 800 },
+];
+function seedDeliveryPrices(store) {
+  if (!Array.isArray(store.deliveryMethods)) return false;
+  const done = new Set(store.seededDelivery || []);
+  let changed = false;
+  for (const seed of DELIVERY_PRICE_SEEDS) {
+    if (done.has(seed.key)) continue;
+    const m = store.deliveryMethods.find(x => x.id === seed.id);
+    if (m) {
+      m.pricing = 'fixed';
+      m.price = seed.price;
+      m.enabled = true;
+    }
+    done.add(seed.key);
+    store.seededDelivery = [...done];
+    changed = true;
+  }
+  return changed;
+}
 function seedGiftBatches(store) {
   if (!Array.isArray(store.giftCards)) return false;
   let changed = false;
@@ -443,6 +466,7 @@ function normalizeStore(store) {
   }
   if (Array.isArray(store.products) && seedProductColors(store)) changed = true;
   if (seedGiftBatches(store)) changed = true;
+  if (seedDeliveryPrices(store)) changed = true;
   if (Array.isArray(store.products) && linkColorModels(store)) changed = true;
   // Starter texts and FAQ for the category pages; the owner edits them in the admin.
   if (!store.categoryContent) {
