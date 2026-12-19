@@ -583,6 +583,9 @@ if (location.pathname === '/reset-password' && location.hash.length > 1) {
   .account-tabs button{padding:10px 20px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--ink-soft);font-weight:600;font-size:.9rem;}
   .account-tabs button.active{background:var(--ink);color:var(--bg);border-color:var(--ink);}
   .order-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);padding:22px;margin-bottom:14px;}
+  /* completed — a faint green, cancelled — a faint red (a tint over the surface, so dark mode works too) */
+  .order-card.order-done{background:linear-gradient(rgba(46,158,79,.09),rgba(46,158,79,.09)),var(--surface);border-color:rgba(46,158,79,.35);}
+  .order-card.order-cancelled{background:linear-gradient(rgba(229,57,53,.07),rgba(229,57,53,.07)),var(--surface);border-color:rgba(229,57,53,.3);}
   .order-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
   .order-status{font-family:var(--font-mono);font-size:.75rem;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--bg-alt);color:var(--ink-soft);white-space:nowrap;}
   .order-status.new{background:var(--accent-soft);color:var(--accent-hover);}
@@ -2467,7 +2470,7 @@ function renderOrders(orders){
     return;
   }
   wrap.innerHTML = orders.map(o => `
-    <div class="order-card">
+    <div class="order-card ${o.status === 'completed' ? 'order-done' : o.status === 'cancelled' ? 'order-cancelled' : ''}">
       <div class="order-card-head">
         <div>
           <div style="font-weight:700;">Заказ от ${new Date(o.createdAt).toLocaleDateString('ru-RU')}</div>
